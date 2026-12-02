@@ -1,12 +1,17 @@
 #!/usr/bin/env bash
 
 git pull origin main;
-git submodule update --init --recursive;
+# Only the Linux submodule; .psmux/psmux-plugins is for Windows.
+git submodule update --init --recursive .tmux/plugins/tpm;
 
 function copyFiles() {
 	rsync --exclude ".git/" \
 		--exclude "bootstrap.sh" \
 		--exclude "README.md" \
+		--exclude "bootstrap.ps1" \
+		--exclude "profile.ps1" \
+		--exclude ".psmux.conf" \
+		--exclude ".psmux/" \
 		-avh --no-perms . ~;
 }
 
