@@ -1,3 +1,6 @@
 [submodule ".tmux/plugins/tpm"]
 	path = .tmux/plugins/tpm
 	url = https://github.com/tmux-plugins/tpm
+[submodule ".psmux/psmux-plugins"]
+	path = .psmux/psmux-plugins
+	url = https://github.com/psmux/psmux-plugins
