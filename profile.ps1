@@ -6,7 +6,6 @@
 #region Environment
 $env:EDITOR = 'vim'
 $env:VISUAL = 'vim'
-$env:CLAUDE_CODE_DISABLE_MOUSE_CLICKS = '1'
 
 # Prepend ~/.local/bin to PATH when it exists (skip if already present so
 # re-sourcing the profile stays idempotent).
@@ -18,42 +17,6 @@ if (Test-Path -LiteralPath $localBin -PathType Container) {
     }
 }
 Remove-Variable localBin
-#endregion
-
-#region Prompt
-# Mirrors the bash PS1: user@host:cwd$  (green user@host, blue cwd; '#' when elevated).
-$global:__ProfilePromptIsAdmin = if ($IsWindows) {
-    ([Security.Principal.WindowsPrincipal][Security.Principal.WindowsIdentity]::GetCurrent()).IsInRole(
-        [Security.Principal.WindowsBuiltInRole]::Administrator)
-} else {
-    (id -u) -eq 0
-}
-
-function prompt {
-    $lastExit = $global:LASTEXITCODE
-
-    $cwd = $executionContext.SessionState.Path.CurrentLocation.ProviderPath
-    if (-not $cwd) { $cwd = $executionContext.SessionState.Path.CurrentLocation.Path }
-    if ($cwd -eq $HOME) {
-        $cwd = '~'
-    } elseif ($cwd.StartsWith($HOME + [IO.Path]::DirectorySeparatorChar, [StringComparison]::OrdinalIgnoreCase)) {
-        $cwd = '~' + $cwd.Substring($HOME.Length)
-    }
-
-    $user = [Environment]::UserName
-    $hostName = [Environment]::MachineName
-    $symbol = if ($global:__ProfilePromptIsAdmin) { '#' } else { '$' }
-
-    $global:LASTEXITCODE = $lastExit
-    if ($Host.UI.SupportsVirtualTerminal) {
-        $g = "$($PSStyle.Bold)$($PSStyle.Foreground.Green)"
-        $b = "$($PSStyle.Bold)$($PSStyle.Foreground.Blue)"
-        $r = $PSStyle.Reset
-        "$g$user@$hostName${r}:$b$cwd$r$symbol "
-    } else {
-        "$user@${hostName}:$cwd$symbol "
-    }
-}
 #endregion
 
 #region PSReadLine
